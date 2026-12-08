@@ -27,8 +27,13 @@ function finish(message: string) {
     <section ref="dialog" class="edit-sheet" role="dialog" aria-modal="true" aria-labelledby="editor-heading">
       <div class="editor-title"><h2 id="editor-heading">{{ source.id ? '编辑记录' : '新增记录' }}</h2><AppButton @click="$emit('close')">关闭</AppButton></div>
       <form class="form-grid" novalidate @submit.prevent="finish(onSave(item))">
-        <label class="field"><span>记录名称</span><input v-model="item.name" /></label>
+        <label class="field"><span>记录名称（同位置多次测量使用同一名称）</span><input v-model="item.name" /></label>
         <label class="field"><span>记录分组</span><input v-model="item.group" /></label>
+        <div v-if="item.quarantined" class="quarantine-banner">
+          <StatusPill tone="warn">已隔离·不参与演算</StatusPill>
+          <small>{{ item.quarantineReason || '未填写留因' }}</small>
+          <p>保存超范围读数会自动隔离并保留原值；改为范围内数值后保存即恢复正常。</p>
+        </div>
         <div class="form-grid compact"><FieldInput v-for="field in fields" :key="field.key" :field="field"
           :value="item.values[field.key] ?? ''" @change="item.values[field.key] = $event" /></div>
         <label class="field"><span>备注</span><textarea v-model="item.note" rows="2" /></label>
